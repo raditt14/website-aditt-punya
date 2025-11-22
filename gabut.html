@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mesin Pencari Sederhana + Gambar</title>
+  <style>
+    :root{--bg:#fbf6fb;--card:#fff;--accent:#2b6cb0}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;margin:0;background:var(--bg);color:#0b1220}
+    .container{max: width 1080px;px;margin:36px auto;padding:20px}
+    header{display:flex;gap:12px;align-items:center}
+    h1{margin:0;font-size:20px}
+    .search-box{display:flex;gap:8px;margin-top:12px}
+    input[type=text]{flex:1;padding:12px 14px;border-radius:10px;border:1px solid #d7e0ef;background:#fff;font-size:15px}
+    button{padding:10px 14px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+    .controls{margin-top:10px;display:flex;gap:8px;align-items:center}
+    .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:20px}
+    .card{background:var(--card);border-radius:12px;box-shadow:0 6px 18px rgba(11,17,32,0.06);overflow:hidden;border:1px solid rgba(15,23,42,0.04)}
+    .card img{width:100%;height:150px;object-fit:cover;display:block}
+    .card .body{padding:12px}
+    .title{font-size:16px;margin:0 0 8px}
+    .desc{color:#475569;font-size:13px;margin:0}
+    .no-results{text-align:center;padding:40px;color:#475569}
+    .highlight{background:linear-gradient(90deg,rgba(255,229,100,0.4),transparent);}
+    footer{margin-top:28px;color:#6b7280;font-size:13px;text-align:center}
+    @media (max-width:420px){.card img{height:120px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1><mark>8 hal yang gwehj <q>adit gntng</q>suka bjirr</mark></h1>
+    </header>
+
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="jangan ketawa kaliann" aria-label="Cari">
+      <button id="searchBtn">Cari</button>
+      <button id="clearBtn" style="background:#64748b">Bersihkan</button>
+    </div>
+    <div id="results" class="results" aria-live="polite"></div>
+
+    <footer>sekian dari saya adit ganteng <q>kata mmku</q>, semoga terhibur dari karya gabutku</footer>
+  </div>
+
+  <script>
+    // Data contoh: array objek dengan judul, deskripsi, dan link gambar.
+    const data = [
+      {title:'april cantikk', desc:'dia yang ter istimewa, kadang lucu kadang menyembalkan, tapii aku suka.', img:['images/april.jpg']},
+      {title:'menggambar', desc:'kalo stress larinya kesini jadi tenang, biasa anak baik gak doyan alkohol.', img:'images/menggambar.jpg'},
+      {title:'denger musik sampe gendeng', desc:'waktu tidur paling sering jir.', img:'images/playlist.jpg'},
+      {title:'mie ayam & nasgor goreng', desc:'top numbmber one makanan my favorit gwehj.', img:'images/mie ayam & nasgor.jpg'},
+      {title:'pantai & sunset', desc:'mengagumi ciptaan tuhan juga ibadah.', img:'images/pantai dan senja.jpg'},
+      {title:'lampu kota waktu senja & malam', desc:'kayak keren aja apalagi di L.A .', img:'images/langit dan segala isinya.jpg'},
+      {title:'ngelamun ga jelas jirr', desc:'aku juga ga tau kenapa suka ngelamun.', img:'images/radit.jpg'},
+      {title:'balik lagi yang pertama', desc:'yaa manusia imutt iniiiii.', img:'images/april comel.jpg'}
+    ];
+
+    const input = document.getElementById('searchInput');
+    const btn = document.getElementById('searchBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const results = document.getElementById('results');
+    const mode = document.getElementById('mode');
+
+    function renderList(list, query){
+      results.innerHTML = '';
+      if(list.length === 0){
+        results.innerHTML = '<div class="no-results">Tidak ditemukan hasil.</div>';
+        return;
+      }
+      list.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const img = document.createElement('img');
+        img.src = item.img;
+        img.alt = item.title;
+        const body = document.createElement('div');
+        body.className = 'body';
+        const title = document.createElement('h3');
+        title.className = 'title';
+
+        // highlight jika query ada
+        if(query){
+          const reg = new RegExp('('+escapeRegExp(query)+')','ig');
+          title.innerHTML = item.title.replace(reg, '<span class="highlight">$1</span>');
+        } else {
+          title.textContent = item.title;
+        }
+
+        const desc = document.createElement('p');
+        desc.className = 'desc';
+        desc.textContent = item.desc;
+        body.appendChild(title);
+        body.appendChild(desc);
+        card.appendChild(img);
+        card.appendChild(body);
+        results.appendChild(card);
+      });
+    }
+
+    function escapeRegExp(string){
+      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function search(){
+      const q = input.value.trim();
+      if(q === ''){ renderList(data); return; }
+      const m = mode.value;
+      const filtered = data.filter(item => {
+        if(m === 'title') return item.title.toLowerCase().includes(q.toLowerCase());
+        return item.title.toLowerCase().includes(q.toLowerCase()) || item.desc.toLowerCase().includes(q.toLowerCase());
+      });
+      renderList(filtered, q);
+    }
+
+    // event
+    btn.addEventListener('click', search);
+    input.addEventListener('keydown', e => { if(e.key === 'Enter') search(); });
+    clearBtn.addEventListener('click', () => { input.value=''; renderList(data); input.focus(); });
+
+    // inisialisasi
+    renderList(data);
+  </script>
+</body>
+</html>
